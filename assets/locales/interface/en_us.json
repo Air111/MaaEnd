@@ -2118,6 +2118,8 @@
     "option.ZiplineImportRegion.cases.CN.label": "CN (Skland)",
     "option.ZiplineImportRegion.cases.Global.label": "Global (SKPORT)",
     "option.ZiplineImportRegion.label": "Region",
+    "option.ZiplineImportValleyIVRegions.label": "Valley IV subregions (select after turning off the main switch)",
+    "option.ZiplineImportWulingRegions.label": "Wuling subregions (select after turning off the main switch)",
     "option.ZiplineRouting.cases.Always.label": "Always on",
     "option.ZiplineRouting.cases.Auto.label": "Follow the task",
     "option.ZiplineRouting.cases.Never.label": "Always off",

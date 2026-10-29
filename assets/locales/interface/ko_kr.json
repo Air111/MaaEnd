@@ -2118,6 +2118,8 @@
     "option.ZiplineImportRegion.cases.CN.label": "CN(Skland)",
     "option.ZiplineImportRegion.cases.Global.label": "글로벌(SKPORT)",
     "option.ZiplineImportRegion.label": "서버",
+    "option.ZiplineImportValleyIVRegions.label": "4번 계곡 하위 지역(메인 스위치를 끈 후 선택)",
+    "option.ZiplineImportWulingRegions.label": "우링 하위 지역(메인 스위치를 끈 후 선택)",
     "option.ZiplineRouting.cases.Always.label": "항상 사용",
     "option.ZiplineRouting.cases.Auto.label": "작업 설정 따르기",
     "option.ZiplineRouting.cases.Never.label": "항상 사용 안 함",
