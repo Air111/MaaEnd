@@ -567,6 +567,16 @@
             {
                 "action": "NAVMESH",
                 "target": [
+                    441,
+                    2172
+                ],
+                "target_deck_y": 273.3,
+                "required": true,
+                "zip_only": true
+            },
+            {
+                "action": "NAVMESH",
+                "target": [
                     429.71,
                     2155.67
                 ],
