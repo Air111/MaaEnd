@@ -23,7 +23,7 @@ import os
 import re
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,10 @@ REGION_BASE_ZONES = {
     "Wuling": "map02base",
 }
 
-ROUTES_VERSION = 1
+ROUTES_VERSION = 2
+# 1.7.2 把 map02 底图原点从 x=1536 改到 1632；version 1 的 goal 是旧底图像素，
+# 读取时平移一次，否则和新 pipeline 的终点永远差 96 px，所有保存路径都会失配。
+LEGACY_MAP02_GOAL_SHIFT_X = 96.0
 # 与 cpp-algo ZiplineRoutes 的 kGoalMatchWu 保持同一量级
 GOAL_KEY_DECIMALS = 2
 # 连续必经点相距不到这个值时视为同一次站位修正, 不再单列一段
@@ -477,18 +480,32 @@ def normalize_saved_route(payload: Any) -> SavedZiplineRoute:
 
 
 def load_saved_routes(path: Path) -> list[SavedZiplineRoute]:
-    """读取手工链；文件不存在视为空。单条坏记录跳过，根结构坏掉时抛 ValueError。"""
+    """读取手工链；文件不存在视为空。单条坏记录跳过，根结构坏掉时抛 ValueError。
+
+    version < 2 的文件是 1.7.2 底图更新前保存的：map02 的 goal 需要按新原点平移，
+    只在读入时迁移；再次保存会写成 version 2，不会重复平移。
+    """
     if not path.is_file():
         return []
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or not isinstance(payload.get("routes"), list):
         raise ValueError("ZiplineRoutes.json 根结构必须是带 routes 数组的对象")
+    try:
+        version = int(payload.get("version", 1))
+    except (TypeError, ValueError):
+        version = 1
     routes: list[SavedZiplineRoute] = []
     for raw in payload["routes"]:
         try:
-            routes.append(normalize_saved_route(raw))
+            route = normalize_saved_route(raw)
         except (TypeError, ValueError):
             continue
+        if version < ROUTES_VERSION and route.zone_name == "map02base":
+            route = replace(
+                route,
+                goal=(route.goal[0] + LEGACY_MAP02_GOAL_SHIFT_X, route.goal[1]),
+            )
+        routes.append(route)
     return routes
 
 
