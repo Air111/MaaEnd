@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                710.64,
+                806.64,
                 2664.58
             ],
             "zip_move": "RainbowFinMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                710.64,
+                806.64,
                 2664.58
             ],
             "zip_move": "RainbowFinMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                710.64,
+                806.64,
                 2664.58
             ],
             "zip_move": "RainbowFinMoveWithZipline",
@@ -406,7 +406,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        710.64,
+                        806.64,
                         2664.58
                     ]
                 },

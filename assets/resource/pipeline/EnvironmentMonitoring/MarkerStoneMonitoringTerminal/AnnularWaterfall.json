@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                1364.14,
+                1460.14,
                 2147.09
             ],
             "zip_move": "AnnularWaterfallMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                1364.14,
+                1460.14,
                 2147.09
             ],
             "zip_move": "AnnularWaterfallMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                1364.14,
+                1460.14,
                 2147.09
             ],
             "zip_move": "AnnularWaterfallMoveWithZipline",
@@ -406,7 +406,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1364.14,
+                        1460.14,
                         2147.09
                     ]
                 },

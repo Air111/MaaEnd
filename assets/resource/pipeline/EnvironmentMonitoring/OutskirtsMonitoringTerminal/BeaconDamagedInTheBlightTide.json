@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                978.32,
+                1074.32,
                 1399.26
             ],
             "zip_move": "BeaconDamagedInTheBlightTideMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                978.32,
+                1074.32,
                 1399.26
             ],
             "zip_move": "BeaconDamagedInTheBlightTideMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                978.32,
+                1074.32,
                 1399.26
             ],
             "zip_move": "BeaconDamagedInTheBlightTideMoveWithZipline",
@@ -404,17 +404,17 @@
                     "zone_id": "Wuling_Base"
                 },
                 [
-                    922.79,
+                    1018.79,
                     1312.01
                 ],
                 [
-                    915.76,
+                    1011.76,
                     1352.1
                 ],
                 {
                     "action": "NAVMESH",
                     "target": [
-                        978.32,
+                        1074.32,
                         1399.26
                     ]
                 },

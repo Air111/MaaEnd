@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                644.99,
+                740.99,
                 2617.89
             ],
             "zip_move": "CollapsedTianshiPillarMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                644.99,
+                740.99,
                 2617.89
             ],
             "zip_move": "CollapsedTianshiPillarMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                644.99,
+                740.99,
                 2617.89
             ],
             "zip_move": "CollapsedTianshiPillarMoveWithZipline",
@@ -406,7 +406,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        644.99,
+                        740.99,
                         2617.89
                     ]
                 },

@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                430.6,
+                526.6,
                 2398.33
             ],
             "zip_move": "CloudrestEcoSiteMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                430.6,
+                526.6,
                 2398.33
             ],
             "zip_move": "CloudrestEcoSiteMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                430.6,
+                526.6,
                 2398.33
             ],
             "zip_move": "CloudrestEcoSiteMoveWithZipline",
@@ -406,21 +406,21 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        636.32,
+                        732.32,
                         2331.84
                     ]
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        590.94,
+                        686.94,
                         2346.75
                     ]
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        430.6,
+                        526.6,
                         2398.33
                     ]
                 },

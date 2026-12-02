@@ -227,7 +227,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "RainbowInQuickTeleportMap"
+            "RainbowGoTargetAfterTrack"
         ]
     },
     "AlreadyTrackedRainbow": {
@@ -241,7 +241,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "RainbowOpenTrackedMissionMap"
+            "RainbowGoTargetAfterTracked"
         ]
     },
     "RainbowOpenTrackedMissionMap": {
@@ -315,7 +315,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GoToRainbowMove"
+            "RainbowTeleportDone"
         ]
     },
     "RainbowNotAdapted": {
@@ -335,8 +335,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                214.61,
-                145.62
+                566.61,
+                2513.62
             ],
             "zip_move": "RainbowMoveWithZipline",
             "fallback": "GoToRainbow"
@@ -356,8 +356,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                214.61,
-                145.62
+                566.61,
+                2513.62
             ],
             "zip_move": "RainbowMoveWithZipline",
             "fallback": "RainbowInQuickTeleportMap"
@@ -377,8 +377,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                214.61,
-                145.62
+                566.61,
+                2513.62
             ],
             "zip_move": "RainbowMoveWithZipline",
             "fallback": "RainbowOpenTrackedMissionMap"
@@ -406,26 +406,23 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        243.65,
-                        182.44
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.65,
+                        2550.44
+                    ]
                 },
                 {
                     "action": "RUN",
                     "target": [
-                        243.5,
-                        178.04
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.5,
+                        2546.04
+                    ]
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        214.61,
-                        145.62
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        566.61,
+                        2513.62
+                    ]
                 },
                 {
                     "action": "HEADING",
@@ -492,7 +489,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GoToRainbowMove"
+            "RainbowTeleportDone"
         ]
     },
     "GoToRainbowNotAtStartPos": {
@@ -508,7 +505,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "GoToRainbowMove"
+            "RainbowTeleportDone"
         ]
     },
     "GoToRainbowMove": {

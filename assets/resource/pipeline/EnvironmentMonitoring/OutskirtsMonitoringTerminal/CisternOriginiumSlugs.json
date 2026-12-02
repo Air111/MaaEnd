@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                795.02,
+                891.02,
                 2602.86
             ],
             "zip_move": "CisternOriginiumSlugsMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                795.02,
+                891.02,
                 2602.86
             ],
             "zip_move": "CisternOriginiumSlugsMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                795.02,
+                891.02,
                 2602.86
             ],
             "zip_move": "CisternOriginiumSlugsMoveWithZipline",
@@ -406,12 +406,12 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        788.14,
+                        884.14,
                         2603.23
                     ]
                 },
                 [
-                    795.02,
+                    891.02,
                     2602.86
                 ],
                 {
