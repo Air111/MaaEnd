@@ -335,8 +335,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                258.16,
-                207.3
+                610.16,
+                2575.3
             ],
             "zip_move": "PeachTreeAtBabblesSHomeMoveWithZipline",
             "fallback": "GoToPeachTreeAtBabblesSHome"
@@ -356,8 +356,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                258.16,
-                207.3
+                610.16,
+                2575.3
             ],
             "zip_move": "PeachTreeAtBabblesSHomeMoveWithZipline",
             "fallback": "PeachTreeAtBabblesSHomeInQuickTeleportMap"
@@ -377,8 +377,8 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                258.16,
-                207.3
+                610.16,
+                2575.3
             ],
             "zip_move": "PeachTreeAtBabblesSHomeMoveWithZipline",
             "fallback": "PeachTreeAtBabblesSHomeOpenTrackedMissionMap"
@@ -402,10 +402,9 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        258.16,
-                        207.3
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        610.16,
+                        2575.3
+                    ]
                 },
                 {
                     "action": "HEADING",

@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                829.41,
+                925.41,
                 2576.94
             ],
             "zip_move": "AncientTreeMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                829.41,
+                925.41,
                 2576.94
             ],
             "zip_move": "AncientTreeMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                829.41,
+                925.41,
                 2576.94
             ],
             "zip_move": "AncientTreeMoveWithZipline",
@@ -406,7 +406,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        829.41,
+                        925.41,
                         2576.94
                     ]
                 },

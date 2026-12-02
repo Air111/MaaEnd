@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                909.81,
+                1005.81,
                 1921.56
             ],
             "zip_move": "EcologyNearTheFieldLogisticsDepotMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                909.81,
+                1005.81,
                 1921.56
             ],
             "zip_move": "EcologyNearTheFieldLogisticsDepotMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                909.81,
+                1005.81,
                 1921.56
             ],
             "zip_move": "EcologyNearTheFieldLogisticsDepotMoveWithZipline",
@@ -406,7 +406,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        909.81,
+                        1005.81,
                         1921.56
                     ]
                 },

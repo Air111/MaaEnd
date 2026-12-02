@@ -335,7 +335,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                726.02,
+                822.02,
                 2405
             ],
             "zip_move": "CleansingJadeMoveWithZipline",
@@ -356,7 +356,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                726.02,
+                822.02,
                 2405
             ],
             "zip_move": "CleansingJadeMoveWithZipline",
@@ -377,7 +377,7 @@
         "custom_action_param": {
             "zone_name": "map02base",
             "goal": [
-                726.02,
+                822.02,
                 2405
             ],
             "zip_move": "CleansingJadeMoveWithZipline",
@@ -404,7 +404,7 @@
                     "zone_id": "Wuling_Base"
                 },
                 [
-                    726.02,
+                    822.02,
                     2405
                 ],
                 {
