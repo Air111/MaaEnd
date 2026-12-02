@@ -120,6 +120,39 @@ function buildRegions() {
 
 function buildTask(regions) {
     const options = {
+        ZiplineImportRegion: {
+            type: "select",
+            label: "$option.ZiplineImportRegion.label",
+            cases: [
+                {
+                    name: "Auto",
+                    label: "$option.ZiplineImportRegion.cases.Auto.label",
+                },
+                {
+                    name: "CN",
+                    label: "$option.ZiplineImportRegion.cases.CN.label",
+                    pipeline_override: {
+                        ZiplineImportMain: {
+                            attach: {
+                                region: "CN",
+                            },
+                        },
+                    },
+                },
+                {
+                    name: "Global",
+                    label: "$option.ZiplineImportRegion.cases.Global.label",
+                    pipeline_override: {
+                        ZiplineImportMain: {
+                            attach: {
+                                region: "Global",
+                            },
+                        },
+                    },
+                },
+            ],
+            default_case: "Auto",
+        },
         ZiplineImportAnotherAccount: {
             type: "switch",
             controller: [
@@ -174,6 +207,7 @@ function buildTask(regions) {
         },
     };
     const taskOptions = [
+        "ZiplineImportRegion",
         "ZiplineImportAnotherAccount",
     ];
 
