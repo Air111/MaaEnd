@@ -4,6 +4,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 
 #include <MaaFramework/Utility/MaaBuffer.h>
@@ -133,6 +134,30 @@ std::string ControllerTypeFromContext(MaaContext* context)
     }
     const auto& type = parsed->as_object().at("type");
     return type.is_string() ? type.as_string() : std::string {};
+}
+
+// 在当前识别回调内重截一帧，用于网格检测失败后的第二次识别；调用方负责持有 buffer 到识别结束。
+bool CaptureFreshFrame(MaaContext* context, MaaImageBuffer* buffer, cv::Mat* out)
+{
+    if (context == nullptr || buffer == nullptr || out == nullptr) {
+        return false;
+    }
+    MaaTasker* tasker = MaaContextGetTasker(context);
+    MaaController* controller = tasker == nullptr ? nullptr : MaaTaskerGetController(tasker);
+    if (controller == nullptr) {
+        return false;
+    }
+    const MaaCtrlId screencap_id = MaaControllerPostScreencap(controller);
+    if (screencap_id == MaaInvalidId || MaaControllerWait(controller, screencap_id) != MaaStatus_Succeeded) {
+        LogWarn << "IconRecognition fresh-frame retry screencap failed";
+        return false;
+    }
+    if (!MaaControllerCachedImage(controller, buffer) || MaaImageBufferIsEmpty(buffer)) {
+        LogWarn << "IconRecognition fresh-frame retry returned an empty image";
+        return false;
+    }
+    *out = to_mat(buffer);
+    return !out->empty();
 }
 
 void WriteDetail(MaaStringBuffer* buffer, const RecognitionResult& result)
@@ -309,10 +334,30 @@ MaaBool MAA_CALL IconRecognitionRun(
         request.order_by = *order;
         request.reverse = ReadBool(object, "reverse", request.reverse);
         request.debug = debug;
-        RecognitionResult result = GetRecognizer().recognize(to_mat(image), request);
-        SaveDiagnosticCaptureBestEffort(context, to_mat(image), request, result, task_id, node_name, controller_type);
+        cv::Mat source = to_mat(image);
+        RecognitionResult result = GetRecognizer().recognize(source, request);
+        std::optional<ScopedImageBuffer> retry_buffer;
+        cv::Mat retry_image;
+        // shipment 列表扫描偶发网格检测失败；重截一帧再识别一次，只在失败时发生。
+        if (!result.matched && result.error_code == "grid_detection_failed" && request.grid_type == GridType::Shipment) {
+            retry_buffer.emplace();
+            if (CaptureFreshFrame(context, retry_buffer->Get(), &retry_image)) {
+                RecognitionResult retried = GetRecognizer().recognize(retry_image, request);
+                // no_match 说明网格已正常检出，只是该帧没有目标物品，同样比 grid_detection_failed 更可信。
+                // 两次都失败时也采用新帧的结果，保证诊断采图与失败信息来自同一帧。
+                if (retried.matched || retried.error_code == "no_match" || retried.error_code == "grid_detection_failed") {
+                    if (retried.matched || retried.error_code == "no_match") {
+                        LogInfo << "IconRecognition recovered from grid_detection_failed with a fresh frame"
+                                << VAR(retried.error_code);
+                    }
+                    result = std::move(retried);
+                    source = std::move(retry_image);
+                }
+            }
+        }
+        SaveDiagnosticCaptureBestEffort(context, source, request, result, task_id, node_name, controller_type);
         if (debug) {
-            SaveDebugCaptureBestEffort(to_mat(image), result, task_id);
+            SaveDebugCaptureBestEffort(source, result, task_id);
         }
         if (!result.matched || result.matches.empty()) {
             WriteDetail(out_detail, result);

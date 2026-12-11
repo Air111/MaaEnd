@@ -293,6 +293,8 @@ Each entry's `box` is that item's `cell_box`, and `detail` contains only that it
 
 All five cases return `MAA_FALSE`, but they do not mean the same thing. `invalid_image`, `invalid_argument`, `grid_detection_failed`, and `exception` mean the request did not complete normally. `no_match` means image handling, parameter parsing, grid detection, and per-cell matching completed without an exception, but every candidate in the located cells scored too low, was rejected by the low-texture check, or failed the `item_recheck_filters` recheck. If grid detection cannot produce a formal cell, the result is `grid_detection_failed`, not `no_match`. For `no_match`, `matched=false` and `matches=[]`; callers should normally continue as if the target item is currently absent instead of reporting a component failure.
 
+For the `shipment` grid, a failed grid detection is retried once on a fresh screenshot, and `grid_detection_failed` is returned only if the retry also fails. The failure message includes the rarity-strip/white-card counts and both axis observations to help diagnose transient misses.
+
 `no_match` preserves the parsed `grid_type` and `roi`. An `invalid_argument` or `exception` raised during parsing may not contain every request field.
 
 ## Reference screens

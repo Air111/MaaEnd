@@ -10,8 +10,12 @@
 #include <optional>
 #include <set>
 #include <stdexcept>
+#include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
+
+#include <meojson/json.hpp>
 
 #include <MaaUtils/Logger.h>
 
@@ -986,25 +990,36 @@ bool HasShipmentCardBackground(const cv::Mat& bright, const cv::Rect& cell)
     return (left + right) * 0.5 >= kShipmentMinimumSideContrast;
 }
 
-std::optional<RegularAxisFit> FitShipmentAxis(const std::vector<cv::Rect>& cards, bool horizontal, const GridProfile& profile, int extent)
+std::optional<RegularAxisFit> FitShipmentAxis(
+    const std::vector<cv::Rect>& cards,
+    bool horizontal,
+    const GridProfile& profile,
+    int extent,
+    std::vector<LatticeObservation>* observations_out = nullptr)
 {
     std::vector<int> positions;
     for (const cv::Rect& card : cards) {
         positions.push_back(horizontal ? card.x : card.y);
     }
     std::ranges::sort(positions);
+    const double pitch = horizontal ? profile.pitch_x : profile.pitch_y;
+    // 色带反推的卡顶与白卡轮廓可能相差 1..3px。只按 2.25px 聚类会留下两条同列/同行的观测，
+    // 它们落到同一个 lattice index 时会让拟合器直接判整轴失败；这里按 pitch 的 6% 合并观察，
+    // 单点残差仍由 FitRegularAxis 的 kMaximumRegularAxisResidual 把关，不放松识别精度。
+    const double cluster_radius = std::max(kMaximumRegularAxisResidual, pitch * 0.06);
     std::vector<LatticeObservation> observations;
-    // 同一列/行的色带与白底边缘可有 1..2px 量化差，先合并成观测，不改变背包公共拟合器的聚类容差。
     for (std::size_t begin = 0; begin < positions.size();) {
         std::size_t end = begin + 1;
-        while (end < positions.size() && positions[end] - positions[begin] <= kMaximumRegularAxisResidual) {
+        while (end < positions.size() && positions[end] - positions[begin] <= cluster_radius) {
             ++end;
         }
         const double position = std::accumulate(positions.begin() + begin, positions.begin() + end, 0.0) / (end - begin);
         observations.push_back({ position, static_cast<double>(end - begin), true });
         begin = end;
     }
-    const double pitch = horizontal ? profile.pitch_x : profile.pitch_y;
+    if (observations_out != nullptr) {
+        *observations_out = observations;
+    }
     return FitRegularAxis(
         observations,
         std::max(1, extent / profile.cell_size + 1),
@@ -1013,7 +1028,7 @@ std::optional<RegularAxisFit> FitShipmentAxis(const std::vector<cv::Rect>& cards
         kSingleLatticePitchTolerance);
 }
 
-GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
+GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi, std::string* failure_detail)
 {
     const GridProfile profile = ProfileFor(GridType::Shipment);
     const cv::Rect search_roi = cv::Rect(
@@ -1034,17 +1049,24 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
     cv::cvtColor(bgr, hsv, cv::COLOR_BGR2HSV);
     cv::Mat bright;
     cv::inRange(hsv, kShipmentCardHsvLower, kShipmentCardHsvUpper, bright);
-    std::vector<cv::Rect> cards;
-    const auto add_card = [&](const cv::Rect& local_cell) {
+    // 色带与白卡轮廓分开保存：合并拟合失败时可以分别重试，单条离群观测不会否决整块网格。
+    std::vector<cv::Rect> strip_cards;
+    std::vector<cv::Rect> contour_cards;
+    const auto add_card = [&](std::vector<cv::Rect>& target, const cv::Rect& local_cell) {
         const cv::Rect cell(local_cell.tl() + search_roi.tl(), local_cell.size());
         if (IsFormal(cell, roi) && HasShipmentCardBackground(bright, local_cell)) {
-            cards.push_back(cell);
+            target.push_back(cell);
         }
     };
     // 色带下边界反推真实顶部；保留 ROI 外的局部上下文，不能把被裁切的顶部挪到 ROI 内。
     for (const auto& strip : DetectTrustedRarityStrips(crop, profile.cell_size)) {
         if (std::abs(strip.box.width - profile.cell_size) <= kShipmentCardWidthTolerance) {
-            add_card(cv::Rect(strip.box.x, strip.box.y + strip.box.height - profile.cell_size, profile.cell_size, profile.cell_size));
+            const cv::Rect card(
+                strip.box.x,
+                strip.box.y + strip.box.height - profile.cell_size,
+                profile.cell_size,
+                profile.cell_size);
+            add_card(strip_cards, card);
         }
     }
     // 灰条或色带被遮挡时，完整白卡边界仍可直接定位；不复制背包的灰条特殊处理和空槽补全。
@@ -1061,33 +1083,85 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
         const int visible_height = std::min(profile.cell_size, roi.y + roi.height - search_roi.y - box.y);
         const cv::Rect cell(box.tl(), cv::Size(profile.cell_size, profile.cell_size));
         // 选中框或光标可改变白底外轮廓；同一张卡片已有色带定位时，不让较弱轮廓反过来干扰轴拟合。
-        const bool already_located = std::ranges::any_of(cards, [&](const cv::Rect& card) {
+        const bool already_located = std::ranges::any_of(strip_cards, [&](const cv::Rect& card) {
             return cell.contains(card.tl() - search_roi.tl() + cv::Point(profile.cell_size / 2, profile.cell_size / 2));
         });
         if (std::abs(box.width - profile.cell_size) <= kShipmentCardWidthTolerance
             && box.height >= visible_height * kShipmentMinimumWhiteCardHeightRatio
             && box.height <= profile.cell_size + kShipmentCardWidthTolerance && !already_located) {
-            add_card(cell);
+            add_card(contour_cards, cell);
         }
     }
-    const auto x_axis = FitShipmentAxis(cards, true, profile, roi.width);
-    const auto y_axis = FitShipmentAxis(cards, false, profile, roi.height);
-    if (!x_axis || !y_axis) {
+    std::vector<cv::Rect> cards;
+    cards.reserve(strip_cards.size() + contour_cards.size());
+    cards.insert(cards.end(), strip_cards.begin(), strip_cards.end());
+    cards.insert(cards.end(), contour_cards.begin(), contour_cards.end());
+
+    const auto fit_axes =
+        [&](const std::vector<cv::Rect>& source) -> std::optional<std::pair<RegularAxisFit, RegularAxisFit>> {
+        const auto x_axis = FitShipmentAxis(source, true, profile, roi.width);
+        if (!x_axis) {
+            return std::nullopt;
+        }
+        const auto y_axis = FitShipmentAxis(source, false, profile, roi.height);
+        if (!y_axis) {
+            return std::nullopt;
+        }
+        return std::make_pair(*x_axis, *y_axis);
+    };
+    std::optional<std::pair<RegularAxisFit, RegularAxisFit>> axes;
+    const std::vector<cv::Rect>* used_cards = nullptr;
+    for (const std::vector<cv::Rect>* source : { &cards, &strip_cards, &contour_cards }) {
+        if (source->size() < 2) {
+            continue;
+        }
+        axes = fit_axes(*source);
+        if (axes) {
+            used_cards = source;
+            break;
+        }
+    }
+    if (!axes || used_cards == nullptr) {
+        if (failure_detail != nullptr) {
+            std::vector<LatticeObservation> x_observations;
+            std::vector<LatticeObservation> y_observations;
+            const auto x_fit = FitShipmentAxis(cards, true, profile, roi.width, &x_observations);
+            const auto y_fit = FitShipmentAxis(cards, false, profile, roi.height, &y_observations);
+            const auto positions = [](const std::vector<LatticeObservation>& observations) {
+                json::array values;
+                for (const auto& observation : observations) {
+                    values.emplace_back(observation.position);
+                }
+                return values;
+            };
+            const json::object detail {
+                { "cards", static_cast<int>(cards.size()) },
+                { "strip_cards", static_cast<int>(strip_cards.size()) },
+                { "contour_cards", static_cast<int>(contour_cards.size()) },
+                { "x_fit", x_fit.has_value() },
+                { "y_fit", y_fit.has_value() },
+                { "x_observations", positions(x_observations) },
+                { "y_observations", positions(y_observations) },
+            };
+            *failure_detail = "shipment grid: no formal cells " + json::value(detail).dumps();
+        }
         return {};
     }
+    const RegularAxisFit& x_axis = axes->first;
+    const RegularAxisFit& y_axis = axes->second;
     GridLayout layout;
     layout.cell_size = profile.cell_size;
-    layout.pitch_x = x_axis->pitch;
-    layout.pitch_y = y_axis->pitch;
-    layout.columns = x_axis->maximum_index + 1;
-    layout.rows = y_axis->maximum_index + 1;
+    layout.pitch_x = x_axis.pitch;
+    layout.pitch_y = y_axis.pitch;
+    layout.columns = x_axis.maximum_index + 1;
+    layout.rows = y_axis.maximum_index + 1;
     std::set<std::pair<int, int>> occupied;
-    for (const cv::Rect& card : cards) {
-        const int column = cvRound((card.x - x_axis->origin) / x_axis->pitch);
-        const int row = cvRound((card.y - y_axis->origin) / y_axis->pitch);
+    for (const cv::Rect& card : *used_cards) {
+        const int column = cvRound((card.x - x_axis.origin) / x_axis.pitch);
+        const int row = cvRound((card.y - y_axis.origin) / y_axis.pitch);
         const cv::Rect cell(
-            cvRound(x_axis->origin + column * x_axis->pitch),
-            cvRound(y_axis->origin + row * y_axis->pitch),
+            cvRound(x_axis.origin + column * x_axis.pitch),
+            cvRound(y_axis.origin + row * y_axis.pitch),
             profile.cell_size,
             profile.cell_size);
         if (IsFormal(cell, roi) && occupied.emplace(row, column).second) {
@@ -1098,6 +1172,9 @@ GridLayout DetectShipmentGrid(const cv::Mat& image, const cv::Rect& roi)
     std::ranges::sort(layout.cells, [](const GridCell& left, const GridCell& right) {
         return std::pair { left.row, left.column } < std::pair { right.row, right.column };
     });
+    if (layout.cells.empty() && failure_detail != nullptr) {
+        *failure_detail = "shipment grid: axis fit ok but no formal cells";
+    }
     return layout;
 }
 
@@ -2930,7 +3007,11 @@ GridDetection DetectGridNormalized(
         }
     }
     else if (type == GridType::Shipment) {
-        Append(result, DetectShipmentGrid(image, roi));
+        std::string failure_detail;
+        Append(result, DetectShipmentGrid(image, roi, &failure_detail));
+        if (result.cells.empty() && !failure_detail.empty()) {
+            result.failure_message = std::move(failure_detail);
+        }
     }
     else {
         GridLayout layout = DetectSingleLattice(image, type, roi);

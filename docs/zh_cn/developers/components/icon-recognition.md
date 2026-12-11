@@ -293,6 +293,8 @@ Custom 成功时返回标准多结果格式，需要使用支持 MaaFramework PR
 
 五种情况均返回 `MAA_FALSE`，但含义不同。`invalid_image`、`invalid_argument`、`grid_detection_failed` 和 `exception` 表示请求没有正常完成；`no_match` 表示截图、参数解析、网格定位和逐格匹配均未发生异常，但所有已定位格子的候选分数都不够高、候选被低纹理检查拒绝，或命中未通过 `item_recheck_filters` 复核。网格检测无法生成正式格子时返回 `grid_detection_failed`，不属于 `no_match`。`no_match` 时 `matched=false`、`matches=[]`，调用方通常应按“目标物品当前不存在”继续业务流程，而不是把它当成组件故障。
 
+`shipment` 网格首次检测失败时会先重截一帧再识别一次，仍失败才返回 `grid_detection_failed`；失败信息会附带色带/白卡数量与两轴观测，便于定位偶发漏帧。
+
 `no_match` 会保留已解析的 `grid_type` 和 `roi`。解析期间发生的 `invalid_argument` 或 `exception` 可能没有完整请求字段。
 
 ## 参考界面
