@@ -1,5 +1,7 @@
 #include "zipline_preference.h"
 
+#include <algorithm>
+#include <cctype>
 #include <string>
 
 #include <MaaFramework/MaaAPI.h>
@@ -22,6 +24,12 @@ namespace
 constexpr const char* kPreferenceNode = "MapNavigatorZiplinePreference";
 constexpr const char* kAccountIdentityNode = "CurrentAccountIdentity";
 constexpr const char* kCaptureUidNode = "MapNavigatorZiplineCaptureUid";
+constexpr const char* kAccountOverrideNode = "MapNavigatorZiplineAccount";
+
+bool is_valid_account_id(const std::string& account_id)
+{
+    return zipline::IsValidAccountId(account_id);
+}
 
 bool read_preference(MaaContext* context, bool requested)
 {
@@ -55,6 +63,27 @@ std::string read_account_identity(MaaContext* context)
     return account_id;
 }
 
+std::string read_account_override(MaaContext* context)
+{
+    const auto node = ReadNodeObject(context, kAccountOverrideNode, "ZiplineAccount");
+    if (!node || !node->contains("attach") || !node->at("attach").is_object()) {
+        return {};
+    }
+    const std::string account_id = node->at("attach").as_object().get("account_id", std::string {});
+    if (account_id.empty()) {
+        return {};
+    }
+    if (!is_valid_account_id(account_id)) {
+        LogWarn << "ZiplineAccount: override has invalid format" << VAR(account_id.size());
+        return {};
+    }
+    std::string normalized = account_id;
+    std::transform(normalized.begin(), normalized.end(), normalized.begin(), [](unsigned char ch) {
+        return static_cast<char>(std::tolower(ch));
+    });
+    return normalized;
+}
+
 } // namespace
 
 bool ResolveZiplineEnabled(MaaContext* context, bool requested)
@@ -64,6 +93,12 @@ bool ResolveZiplineEnabled(MaaContext* context, bool requested)
 
 std::string ReadOrCaptureZiplineAccountId(MaaContext* context)
 {
+    const std::string configured_account = read_account_override(context);
+    if (!configured_account.empty()) {
+        LogInfo << "ZiplineAccount: using the account configured for this task" << VAR(configured_account);
+        return configured_account;
+    }
+
     std::string account_id = read_account_identity(context);
     if (account_id.empty()) {
         if (MaaContextRunTask(context, kCaptureUidNode, "{}") == MaaInvalidId) {
