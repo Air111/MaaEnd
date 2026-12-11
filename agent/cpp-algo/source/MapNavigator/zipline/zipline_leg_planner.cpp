@@ -336,6 +336,23 @@ std::vector<navmesh::WorldPoint> mount_spots(
     return spots;
 }
 
+// 森空岛 saveMarks.pos 会随朝向落在 3x3 架子的某个角格上, 直接用锚点距离会把索长算大:
+// 两边各退掉半个占地才是两根架子的最小可能中心距离; 高度差不做这个偏移.
+// 现场例子: 锚点 112.33 < 目标 110 上限 → 最小可能 109.55, 实际有索 (试验园区裴令容线).
+constexpr double minimum_possible_world_span_squared(
+    double anchor_delta_x,
+    double delta_y,
+    double anchor_delta_z,
+    const std::array<int, 2>& footprint_a,
+    const std::array<int, 2>& footprint_b)
+{
+    const double uncertainty_x = grid_half_span(footprint_a[0]) + grid_half_span(footprint_b[0]);
+    const double uncertainty_z = grid_half_span(footprint_a[1]) + grid_half_span(footprint_b[1]);
+    const double dx = std::max(absolute_value(anchor_delta_x) - uncertainty_x, 0.0);
+    const double dz = std::max(absolute_value(anchor_delta_z) - uncertainty_z, 0.0);
+    return dx * dx + delta_y * delta_y + dz * dz;
+}
+
 // BaseNavRouteResult::cost 是搜索代价, 和几何长度不能混用
 double polyline_length(const navmesh::WorldPath& path)
 {
@@ -419,7 +436,8 @@ std::optional<RopeInterceptors> rope_intercepted(
     const std::vector<size_t>& node_record,
     size_t from,
     size_t to,
-    const std::vector<double>& span_limit)
+    const std::vector<double>& span_limit,
+    const std::vector<std::array<int, 2>>& footprints)
 {
     const double dx = nodes[to].world_x - nodes[from].world_x;
     const double dy = nodes[to].world_y - nodes[from].world_y;
@@ -456,7 +474,8 @@ std::optional<RopeInterceptors> rope_intercepted(
                 continue;
             }
         }
-        if (std::hypot(offset_x, offset_y, offset_z) > std::min(span_limit[from], span_limit[k])) {
+        const double limit = std::min(span_limit[from], span_limit[k]);
+        if (minimum_possible_world_span_squared(offset_x, offset_y, offset_z, footprints[from], footprints[k]) > limit * limit) {
             continue;
         }
         if (along < near_from_along) {
@@ -479,6 +498,7 @@ ZipLinkGraph build_links(
     const std::vector<zipline::ZiplineNode>& nodes,
     const std::vector<size_t>& node_record,
     const std::vector<double>& span_limit,
+    const std::vector<std::array<int, 2>>& footprints,
     const std::vector<navmesh::OccluderPoint>& rope_ends)
 {
     ZipLinkGraph graph;
@@ -494,14 +514,19 @@ ZipLinkGraph build_links(
             if (node_record[i] != node_record[j] || span_limit[j] <= 0.0) {
                 continue;
             }
-            const double span =
-                std::hypot(nodes[j].world_x - nodes[i].world_x, nodes[j].world_y - nodes[i].world_y, nodes[j].world_z - nodes[i].world_z);
-            if (span > std::min(span_limit[i], span_limit[j])) {
+            const double limit = std::min(span_limit[i], span_limit[j]);
+            const double span_squared = minimum_possible_world_span_squared(
+                nodes[j].world_x - nodes[i].world_x,
+                nodes[j].world_y - nodes[i].world_y,
+                nodes[j].world_z - nodes[i].world_z,
+                footprints[i],
+                footprints[j]);
+            if (span_squared > limit * limit) {
                 continue;
             }
             graph.all[i].push_back(j);
             graph.all[j].push_back(i);
-            if (const std::optional<RopeInterceptors> stop = rope_intercepted(nodes, node_record, i, j, span_limit)) {
+            if (const std::optional<RopeInterceptors> stop = rope_intercepted(nodes, node_record, i, j, span_limit, footprints)) {
                 intercepted_lateral.push_back(stop->lateral);
                 graph.intercepted[i].push_back(InterceptedHop { .to = j, .interceptor = stop->near_from });
                 graph.intercepted[j].push_back(InterceptedHop { .to = i, .interceptor = stop->near_to });
@@ -828,13 +853,15 @@ ZipLinkGraph build_rope_graph(const PlanInputs& in, const TowerSites& sites)
 {
     // 未登记的架子类型索长上限为 0, 不参与配对
     std::vector<double> span_limit(sites.nodes.size());
+    std::vector<std::array<int, 2>> footprints(sites.nodes.size());
     std::vector<navmesh::OccluderPoint> tower_bases(sites.nodes.size());
     for (size_t i = 0; i < sites.nodes.size(); ++i) {
         span_limit[i] = in.frames.maxSpan(sites.nodes[i].template_id);
+        footprints[i] = in.frames.footprint(sites.nodes[i].template_id);
         tower_bases[i] = tower_base_point(sites.nodes[i]);
     }
     const std::vector<double> grounds = NavmeshGroundHeights(in.param, in.request.locator_zone, tower_bases);
-    ZipLinkGraph graph = build_links(sites.nodes, sites.node_record, span_limit, rope_end_points(tower_bases, grounds));
+    ZipLinkGraph graph = build_links(sites.nodes, sites.node_record, span_limit, footprints, rope_end_points(tower_bases, grounds));
 
     std::vector<NavmeshAirLine> lines;
     lines.reserve(graph.ropes.size());

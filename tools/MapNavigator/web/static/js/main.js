@@ -2870,14 +2870,17 @@ class MapNavigatorApp {
     const result = measurement.result;
     const resultBox = document.createElement("div");
     resultBox.className = "log-distance-result";
-    if (Number.isFinite(result.worldDistance)) {
+    if (Number.isFinite(result.minimumWorldDistance) && Number.isFinite(result.maximumWorldDistance)) {
       const primary = document.createElement("div");
       primary.className = "log-distance-primary";
-      primary.textContent = `中心跨度 ${result.worldDistance.toFixed(2)} m`;
+      primary.textContent = `可能中心跨度 ${result.minimumWorldDistance.toFixed(2)}～${result.maximumWorldDistance.toFixed(2)} m`;
+      const formula = document.createElement("div");
+      formula.className = "log-distance-components";
+      formula.textContent = `原始锚点三维距离 ${result.worldDistance.toFixed(2)} m · X/Z 轴合计不确定性 ±${result.uncertaintyX.toFixed(2)} / ±${result.uncertaintyZ.toFixed(2)} m`;
       const components = document.createElement("div");
       components.className = "log-distance-components";
-      components.textContent = `水平距离 ${result.horizontalDistance.toFixed(2)} m · 高差 |ΔY| ${result.heightDelta.toFixed(2)} m`;
-      resultBox.append(primary, components);
+      components.textContent = `可能水平距离 ${result.minimumHorizontalDistance.toFixed(2)}～${result.maximumHorizontalDistance.toFixed(2)} m · 高差 |ΔY| ${result.heightDelta.toFixed(2)} m（不偏移）`;
+      resultBox.append(primary, formula, components);
     } else {
       const missing = document.createElement("div");
       missing.className = "log-distance-primary";
