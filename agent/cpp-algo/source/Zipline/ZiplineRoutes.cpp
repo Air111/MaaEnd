@@ -25,6 +25,10 @@ constexpr const char* kRoutesFileName = "ZiplineRoutes.json";
 constexpr double kGoalMatchWu = 1.0;
 // 两层可走面可能共用同一平面坐标, 高度只用来消歧, 缺省时不参与匹配
 constexpr double kGoalDeckMatchWu = 1.0;
+// 1.7.2 把 map02 底图原点从 x=1536 改到 1632; version 1 的 goal 存的是旧底图像素,
+// 读入时平移一次, 否则和新 pipeline 的终点永远差 96 px, 所有保存路径都会失配.
+constexpr int kRoutesVersion = 2;
+constexpr double kLegacyMap02GoalShiftX = 96.0;
 
 std::optional<double> number_at(const json::object& obj, const char* key)
 {
@@ -135,7 +139,13 @@ bool ZiplineRoutes::load(const std::filesystem::path& path)
         return true;
     }
 
+    int version = 1;
+    if (root.contains("version") && root.at("version").is_number()) {
+        version = static_cast<int>(root.at("version").as_double());
+    }
+
     size_t dropped = 0;
+    size_t migrated = 0;
     for (const auto& entry : root.at("routes").as_array()) {
         if (!entry.is_object()) {
             ++dropped;
@@ -152,11 +162,18 @@ bool ZiplineRoutes::load(const std::filesystem::path& path)
             ++dropped;
             continue;
         }
+        if (version < kRoutesVersion && route.zone_name == "map02base") {
+            route.goal_x += kLegacyMap02GoalShiftX;
+            ++migrated;
+        }
         parse_e_hops(obj, route.towers.size() - 1, route.e_hops);
 
         routes_.push_back(std::move(route));
     }
 
+    if (migrated != 0) {
+        LogInfo << "ZiplineRoutes: shifted legacy map02 goals to the 1.7.2 base origin" << VAR(migrated) << VAR(version);
+    }
     if (dropped != 0) {
         LogWarn << "ZiplineRoutes: dropped malformed entries" << VAR(dropped) << VAR(path);
     }

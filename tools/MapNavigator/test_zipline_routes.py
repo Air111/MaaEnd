@@ -362,8 +362,30 @@ class SavedRouteTest(unittest.TestCase):
             loaded = load_saved_routes(path)
             self.assertEqual(len(loaded), 2)
             payload = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(payload["version"], 1)
+            self.assertEqual(payload["version"], 2)
             self.assertIn("_readme", payload)
+
+    def test_migrates_legacy_map02_goal_only_once(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "ZiplineRoutes.json"
+            legacy = {
+                "version": 1,
+                "routes": [
+                    _saved(goal=(100.0, 200.0), tower_x=1.0, zone_name="map02base").as_dict(),
+                    _saved(goal=(300.0, 400.0), tower_x=2.0).as_dict(),
+                ],
+            }
+            path.write_text(json.dumps(legacy), encoding="utf-8")
+
+            loaded = load_saved_routes(path)
+            self.assertEqual([route.goal for route in loaded], [(196.0, 200.0), (300.0, 400.0)])
+
+            save_saved_route(path, loaded[0])
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["version"], 2)
+            reloaded = load_saved_routes(path)
+            map02 = next(route for route in reloaded if route.zone_name == "map02base")
+            self.assertEqual(map02.goal, (196.0, 200.0))
 
     def test_delete_removes_only_the_matching_key(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -447,10 +469,10 @@ class SavedRouteTest(unittest.TestCase):
             normalize_saved_route(payload)
 
 
-def _saved(*, goal: tuple[float, float], tower_x: float) -> SavedZiplineRoute:
+def _saved(*, goal: tuple[float, float], tower_x: float, zone_name: str = "map01base") -> SavedZiplineRoute:
     return SavedZiplineRoute(
         account_id="account-a",
-        zone_name="map01base",
+        zone_name=zone_name,
         label="园区 · 甲",
         goal=goal,
         goal_deck_y=90.0,
