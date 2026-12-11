@@ -48,6 +48,7 @@ type module struct {
 
 var modules = []module{
 	{"Ziplines", migrateZiplines, hasLegacyZiplines},
+	{"ZiplineRoutes", migrateZiplineRoutes, hasLegacyZiplineRoutes},
 	{"EssenceInventory", migrateEssenceInventory, hasLegacyEssenceInventory},
 	{"OutpostTradingCache", migrateOutpostTradingCache, hasLegacyOutpostTradingCache},
 }
