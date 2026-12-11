@@ -118,12 +118,3 @@ func loadParam(ctx *maa.Context, nodeName string) (actionParam, error) {
 	}
 	return p, nil
 }
-
-// isGlobalRegionHost 判断页面主机是否属于国际服 SKPORT（skport.com 及其子域）。
-// Linux 的 MITM 解密白名单只含国服 API 域名，国际服流量经 PAC 直连、代理全程不可见，
-// 与其让用户干等满超时，不如在入口处快速失败。
-func isGlobalRegionHost(host string) bool {
-	host = strings.ToLower(host)
-	return host == "skport.com" || strings.HasSuffix(host, ".skport.com")
-}
-}
