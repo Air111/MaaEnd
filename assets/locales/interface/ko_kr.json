@@ -1664,6 +1664,7 @@
     "option.CraftingFineItem.cases.YazhenSprayL.label": "야침 스프레이(대)",
     "option.CraftingFineItem.cases.YazhenSprayS.label": "야침 스프레이",
     "option.CraftingFineItem.label": "제작 아이템",
+    "option.CraftingRapidMode.label": "빠른 무한 제작(재료가 부족할 때까지)",
     "option.CraftingRounds.Rounds.label": "횟수 (1회당 최대 5개)",
     "option.CraftingRounds.Rounds.pattern_msg": "양의 정수를 입력하세요.",
     "option.CraftingRounds.label": "제작 횟수",

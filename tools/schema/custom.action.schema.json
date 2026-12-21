@@ -49,6 +49,7 @@
                 "CloseCloudShellAction",
                 "CloseGameAction",
                 "CountDownAction",
+                "CraftingRapidAction",
                 "DeliveryJobsResolveOngoingDepotAction",
                 "ERROR",
                 "EssenceFilterAfterBattleInventoryCommitAction",

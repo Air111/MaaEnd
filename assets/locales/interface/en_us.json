@@ -1664,6 +1664,7 @@
     "option.CraftingFineItem.cases.YazhenSprayL.label": "Yazhen Spray [L]",
     "option.CraftingFineItem.cases.YazhenSprayS.label": "Yazhen Spray [S]",
     "option.CraftingFineItem.label": "Item",
+    "option.CraftingRapidMode.label": "Rapid crafting (until materials run out)",
     "option.CraftingRounds.Rounds.label": "Rounds (up to 5 per round)",
     "option.CraftingRounds.Rounds.pattern_msg": "Enter a positive integer.",
     "option.CraftingRounds.label": "Crafting rounds",

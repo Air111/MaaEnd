@@ -1664,6 +1664,7 @@
     "option.CraftingFineItem.cases.YazhenSprayL.label": "芽針スプレーⅡ",
     "option.CraftingFineItem.cases.YazhenSprayS.label": "芽針スプレーⅠ",
     "option.CraftingFineItem.label": "製作アイテム",
+    "option.CraftingRapidMode.label": "高速無限製作（素材が尽きるまで）",
     "option.CraftingRounds.Rounds.label": "回数（1回あたり最大5個）",
     "option.CraftingRounds.Rounds.pattern_msg": "正の整数を入力してください。",
     "option.CraftingRounds.label": "製作回数",

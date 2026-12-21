@@ -1664,6 +1664,7 @@
     "option.CraftingFineItem.cases.YazhenSprayL.label": "大瓶芽针喷剂",
     "option.CraftingFineItem.cases.YazhenSprayS.label": "芽针喷剂",
     "option.CraftingFineItem.label": "制作物品",
+    "option.CraftingRapidMode.label": "快速无限制作（直到材料不足）",
     "option.CraftingRounds.Rounds.label": "轮数（每轮最多 5 份）",
     "option.CraftingRounds.Rounds.pattern_msg": "请输入正整数。",
     "option.CraftingRounds.label": "制作轮数",

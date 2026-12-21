@@ -22,8 +22,7 @@
                 "Win32-Front"
             ],
             "option": [
-                "CraftingCategory",
-                "CraftingRounds"
+                "CraftingRapidMode"
             ]
         }
     ],
@@ -2490,6 +2489,30 @@
                 }
             ],
             "default_case": "Dawnbreaker"
+        },
+        "CraftingRapidMode": {
+            "type": "switch",
+            "label": "$option.CraftingRapidMode.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "CraftingStart": {
+                            "next": [
+                                "CraftingRapidStart"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "option": [
+                        "CraftingCategory",
+                        "CraftingRounds"
+                    ]
+                }
+            ],
+            "default_case": "No"
         },
         "CraftingRounds": {
             "type": "input",

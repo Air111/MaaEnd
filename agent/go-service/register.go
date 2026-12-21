@@ -41,6 +41,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/textinput"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/windowocclusion"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/crafting"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/deliveryjobs"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/dijiangrewards"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/essencefilter"
@@ -142,6 +143,7 @@ func registerAll() {
 	yuanyuanmanor.Register()
 	countdown.Register()
 	visitfriends.Register()
+	crafting.Register()
 	log.Info().
 		Msg("All custom components and sinks registered successfully")
 }
